@@ -1,0 +1,42 @@
+
+name: Compilar APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "PocketMineServerMaker-prototype.zip"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extraer proyecto
+        run: |
+          unzip -o PocketMineServerMaker-prototype.zip -d proyecto
+          find proyecto -name settings.gradle -o -name settings.gradle.kts
+
+      - name: Compilar APK
+        run: |
+          cd proyecto/PocketMineServerMaker
+          gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketMineServerMaker-APK
+          path: proyecto/**/build/outputs/apk/debug/*.apk
